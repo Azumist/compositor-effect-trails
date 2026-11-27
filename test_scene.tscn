@@ -7,6 +7,10 @@
 background_mode = 1
 tonemap_mode = 3
 glow_enabled = true
+glow_intensity = 2.5
+glow_strength = 0.75
+glow_blend_mode = 1
+glow_hdr_scale = 3.0
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_ia1lp"]
 exposure_multiplier = 0.8
@@ -22,11 +26,8 @@ effect_callback_type = 4
 needs_motion_vectors = false
 needs_normal_roughness = false
 script = ExtResource("1_ia1lp")
-trail_persistence = 0.95
-trail_intensity = 0.05
-trail_decay = 1.0
-luminance_threshold = 0.01
-blend_mode = 0
+trail_half_life = 0.08
+luminance_threshold = 0.001
 metadata/_custom_type_script = "uid://4ti5j7baxtjl"
 
 [sub_resource type="Compositor" id="Compositor_7cbxl"]
@@ -49,6 +50,33 @@ emission_operator = 1
 emission_texture = ExtResource("2_sasra")
 uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true
+
+[sub_resource type="Animation" id="Animation_sasra"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Cube:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(0, 0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Cube:position")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector3(-2, 0, 0)]
+}
 
 [sub_resource type="Animation" id="Animation_ia1lp"]
 resource_name = "rotate"
@@ -77,33 +105,6 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
 "values": [Vector3(-2, 0, 0), Vector3(2, 0, 0), Vector3(-2, 0, 0)]
-}
-
-[sub_resource type="Animation" id="Animation_sasra"]
-length = 0.001
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Cube:rotation")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(0, 0, 0)]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Cube:position")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [Vector3(-2, 0, 0)]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_coq8p"]
