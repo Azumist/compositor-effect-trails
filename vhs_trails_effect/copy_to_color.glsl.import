@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bvuiqhasgx6tq"
+path="res://.godot/imported/copy_to_color.glsl-eefa00ed535567c86147de166a3e3369.res"
+
+[deps]
+
+source_file="res://vhs_trails_effect/copy_to_color.glsl"
+dest_files=["res://.godot/imported/copy_to_color.glsl-eefa00ed535567c86147de166a3e3369.res"]
+
+[params]
+

@@ -7,14 +7,13 @@
 background_mode = 1
 tonemap_mode = 3
 glow_enabled = true
-glow_intensity = 2.5
+glow_intensity = 1.25
 glow_strength = 0.75
 glow_blend_mode = 1
-glow_hdr_scale = 3.0
+glow_hdr_scale = 4.0
 
 [sub_resource type="CameraAttributesPractical" id="CameraAttributesPractical_ia1lp"]
 exposure_multiplier = 0.8
-auto_exposure_enabled = true
 auto_exposure_speed = 2.0
 auto_exposure_min_sensitivity = 500.0
 
@@ -26,8 +25,7 @@ effect_callback_type = 4
 needs_motion_vectors = false
 needs_normal_roughness = false
 script = ExtResource("1_ia1lp")
-trail_half_life = 0.08
-luminance_threshold = 0.001
+luminance_threshold = 0.015
 metadata/_custom_type_script = "uid://4ti5j7baxtjl"
 
 [sub_resource type="Compositor" id="Compositor_7cbxl"]

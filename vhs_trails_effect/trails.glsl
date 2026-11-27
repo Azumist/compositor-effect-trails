@@ -1,5 +1,13 @@
+#[versions]
+
+forward_plus = "#define LUMINANCE_MULTIPLIER 1.0";
+mobile = "#define MOBILE\n#define LUMINANCE_MULTIPLIER 2.0";
+
 #[compute]
 #version 450
+
+// mobile stores the color buffer at half brightness to fit HDR into a 10-bit format
+VERSION_DEFINES
 
 #define FLAG_FIRST_FRAME uint(1 << 0)
 #define FLAG_LIGHTEN uint(1 << 1)
@@ -8,8 +16,22 @@
 
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 
+#ifdef MOBILE
+// mobile color buffer has no storage bit: read it through a sampler, write the result into our own texture
+// and let copy_to_color.glsl draw it back
+layout(set = 0, binding = 0) uniform sampler2D color_texture;
+layout(set = 0, binding = 2, rgba16f) restrict writeonly uniform image2D trails_result;
+
+#define LOAD_COLOR(coords) texelFetch(color_texture, coords, 0)
+#define STORE_COLOR(coords, value) imageStore(trails_result, coords, value)
+#else
 // both read and written in place: each invocation only touches its own texel
 layout(set = 0, binding = 0, rgba16f) restrict uniform image2D color_image;
+
+#define LOAD_COLOR(coords) imageLoad(color_image, coords)
+#define STORE_COLOR(coords, value) imageStore(color_image, coords, value)
+#endif
+
 layout(set = 0, binding = 1, rgba16f) restrict uniform image2D trails_history;
 
 layout(push_constant, std430) uniform Params {
@@ -30,7 +52,9 @@ void main() {
         return;
     }
 
-    vec4 current_color = imageLoad(color_image, texel_coords);
+    vec4 current_color = LOAD_COLOR(texel_coords);
+    // back to real brightness, so the threshold and screen blend behave the same on every renderer
+    current_color.rgb *= LUMINANCE_MULTIPLIER;
     uint flags = uint(params.flags);
 
     if (bool(flags & FLAG_FIRST_FRAME)) {
@@ -68,7 +92,7 @@ void main() {
     }
 
     // compose, keeping the scene's alpha
-    imageStore(color_image, texel_coords, vec4(blended, current_color.a));
+    STORE_COLOR(texel_coords, vec4(blended / LUMINANCE_MULTIPLIER, current_color.a));
 
     // feed current frame into the history for the next frame
     imageStore(trails_history, texel_coords, vec4(max(trail_color.rgb, current), 1.0));
