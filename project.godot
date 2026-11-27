@@ -15,6 +15,11 @@ run/main_scene="uid://ckmgswvs1e823"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 
+[editor]
+
+movie_writer/ogv/encoding_speed=2
+movie_writer/movie_file="C:/Users/user/GodotProjects/Godot4/compositor-effect-trails/record.ogv"
+
 [rendering]
 
 anti_aliasing/quality/msaa_3d=2

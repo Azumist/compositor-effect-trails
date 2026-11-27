@@ -8,10 +8,9 @@
 
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 
-layout(set = 0, binding = 0, rgba16f) restrict writeonly uniform image2D color_image;
-layout(set = 1, binding = 0, rgba16f) restrict readonly uniform image2D current_frame_image;
-layout(set = 2, binding = 0, rgba16f) restrict readonly uniform image2D trails_pre_buffer;
-layout(set = 3, binding = 0, rgba16f) restrict writeonly uniform image2D trails_post_buffer;
+// both read and written in place: each invocation only touches its own texel
+layout(set = 0, binding = 0, rgba16f) restrict uniform image2D color_image;
+layout(set = 0, binding = 1, rgba16f) restrict uniform image2D trails_history;
 
 layout(push_constant, std430) uniform Params {
     vec2 render_size;
@@ -31,17 +30,16 @@ void main() {
         return;
     }
 
-    vec4 current_color = imageLoad(current_frame_image, texel_coords);
+    vec4 current_color = imageLoad(color_image, texel_coords);
     uint flags = uint(params.flags);
 
     if (bool(flags & FLAG_FIRST_FRAME)) {
-        // display current frame without trails, clear post buffer and fill it black
-        imageStore(color_image, texel_coords, current_color); 
-        imageStore(trails_post_buffer, texel_coords, vec4(vec3(0), 1.0));
+        // display current frame without trails (color stays as rendered), clear history and fill it black
+        imageStore(trails_history, texel_coords, vec4(vec3(0), 1.0));
         return;
     }
 
-    vec4 trail_color = imageLoad(trails_pre_buffer, texel_coords);
+    vec4 trail_color = imageLoad(trails_history, texel_coords);
 
     // luminance threshold
     float trail_luminance = dot(trail_color.rgb, vec3(0.299, 0.587, 0.114));
@@ -72,6 +70,6 @@ void main() {
     // compose, keeping the scene's alpha
     imageStore(color_image, texel_coords, vec4(blended, current_color.a));
 
-    // feed post buffer to pre buffer
-    imageStore(trails_post_buffer, texel_coords, vec4(max(trail_color.rgb, current), 1.0));
+    // feed current frame into the history for the next frame
+    imageStore(trails_history, texel_coords, vec4(max(trail_color.rgb, current), 1.0));
 }
